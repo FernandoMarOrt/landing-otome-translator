@@ -19,7 +19,7 @@ const cifras = [
 ];
 
 const pasos = [
-  ['Prepara la app', 'Instala Python 3.11 o superior. Descomprime el ZIP. Haz doble clic en <code>iniciar.bat</code>. La app busca tu juego de Steam o te pide la carpeta.'],
+  ['Prepara la app', 'Descomprime el ZIP. Haz doble clic en <code>iniciar.bat</code>. Si falta Python 3.11 o superior, el lanzador lo instala solo. La app busca tu juego de Steam o te pide la carpeta.'],
   ['Traduce y revisa', 'Pulsa <span class="ui-label">Traducir pendientes</span> o importa el JSON. Corrige lo que marque <span class="ui-label">Revisar sospechosas</span>.'],
   ['Instala en el juego', 'Pulsa <span class="ui-label">Exportar (prepara los archivos)</span> y después <span class="ui-label">Instalar en el juego (crea copia antes)</span>. Si algo va mal usa <span class="ui-label">Restaurar copia…</span>'],
 ];
@@ -29,7 +29,7 @@ const programa = {
   archivo: 'otome-translator.zip',
   peso: '160 KB',
   texto: 'El programa para Windows. Traduce, revisa e instala en tu juego. Trae los lanzadores y la guía. No trae la traducción: esa se descarga aparte.',
-  nota: 'Necesita Windows y Python 3.11 o superior (gratis). Para traducir con modelos locales también Ollama con el modelo descargado.',
+  nota: 'Funciona en Windows. Si falta Python 3.11 o superior, iniciar.bat lo instala automáticamente (la primera vez necesita internet). Para traducir con modelos locales también Ollama con el modelo descargado.',
   boton: 'Descargar programa',
 };
 
