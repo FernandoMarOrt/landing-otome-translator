@@ -84,14 +84,14 @@ h1 { text-shadow: 0 4px 26px rgba(10,6,24,.85); margin-bottom: 8px; }
 .steps h3::before { content: counter(paso); display: inline-grid; place-items: center; width: 40px; height: 40px; margin-right: 12px; border: 1px solid var(--gold); border-radius: 50%; background: var(--night); font: 700 19px var(--display); color: var(--gold); }
 
 /* ---------- Tarjetas ---------- */
-.card { background: linear-gradient(180deg, #2b1947, var(--deep)); box-shadow: 0 16px 34px rgba(8,5,20,.35); position: relative; }
+.card { background: linear-gradient(180deg, #2b1947, var(--deep)); box-shadow: 0 16px 34px rgba(8,5,20,.35); position: relative; text-align: center; }
 .card::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(245,205,122,.14); border-radius: 9px; pointer-events: none; }
 
 /* ---------- Sección Programa ---------- */
 .block--programa { background: linear-gradient(180deg, var(--deep) 0%, #201340 100%); }
 .block--programa::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .7; }
-.programa-card { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 30px; background: linear-gradient(160deg, #3a2358, #2b1947); }
-.download-head { display: flex; gap: 16px; align-items: center; margin-bottom: 6px; }
+.programa-card { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 30px; background: linear-gradient(160deg, #3a2358, #2b1947); }
+.download-head { display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; margin-bottom: 6px; }
 .badge-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--gold); background: var(--night); font-size: 24px; color: var(--gold); }
 .kicker { margin: 0; color: var(--rose); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
 .programa-card .file { margin: 2px 0 0; }
@@ -109,12 +109,12 @@ h1 { text-shadow: 0 4px 26px rgba(10,6,24,.85); margin-bottom: 8px; }
 }
 .juegos-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
 .juego-card { background: linear-gradient(150deg, #3a2358, #241640); border-color: rgba(255,179,207,.35); }
-.juego-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.juego-head { display: flex; flex-direction: column-reverse; justify-content: center; align-items: center; text-align: center; gap: 10px; }
 .sello { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(245,205,122,.14); border: 1px solid var(--gold); color: var(--gold); font-size: 18px; }
 .juego-datos { list-style: none; margin: 14px 0 16px; padding: 12px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; border-block: 1px solid var(--line); text-align: center; }
 .juego-datos strong { display: block; font: 700 22px var(--display); color: var(--gold); }
 .juego-datos span { font-size: 12px; color: var(--lav); }
-.juego-card .btn { margin-top: 8px; }
+.juego-card .btn { margin-top: 8px; align-self: center; }
 
 /* ---------- Motores ---------- */
 .table-scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 34px rgba(8,5,20,.35); }
@@ -126,7 +126,7 @@ tbody tr:last-child > * { border: 0; }
 
 /* ---------- Límites ---------- */
 .block--limites { background: linear-gradient(180deg, #1a1033, #140f2e); }
-.limits { margin: 0; padding: 22px 24px 22px 46px; display: grid; gap: 8px; color: var(--lav); border-left: 3px solid var(--gold); }
+.limits { margin: 0; padding: 22px 24px 22px 46px; display: grid; gap: 8px; color: var(--lav); border-left: 3px solid var(--gold); text-align: left; }
 .limits li::marker { content: "✧  "; color: var(--rose); }
 
 /* ---------- Preguntas ---------- */
