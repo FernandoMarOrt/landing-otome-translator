@@ -79,13 +79,14 @@ const preguntas = [
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Otome Translator: juegos otome en español</title>
   <meta name="description" content="Traduce juegos otome de Ren'Py en tu ordenador. Revisa cada línea. Instala la traducción con copia de respaldo.">
+  <link rel="icon" type="image/svg+xml" href="logo-gatito.svg">
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#inicio">✦ Otome Translator</a>
+      <a class="brand" href="#inicio"><img class="brand-logo" src="logo-gatito.svg" alt="" width="32" height="32"> Otome Translator</a>
       <nav aria-label="Secciones">
         {nav.map(([id, texto]) => <a href={`#${id}`}>{texto}</a>)}
       </nav>
@@ -96,6 +97,7 @@ const preguntas = [
     <section class="hero" id="inicio">
       <Escena />
       <div class="wrap hero-content">
+        <img class="hero-logo" src="logo-gatito.svg" alt="Logo de Otome Translator" width="132" height="132">
         <h1>Otome Translator</h1>
         <svg class="ornament" viewBox="0 0 330 26" aria-hidden="true">
           <path d="M4 13h120M206 13h120M138 13c8-8 15-8 20 0-5 8-12 8-20 0ZM192 13c-8-8-15-8-20 0 5 8 12 8 20 0ZM165 3l10 10-10 10-10-10Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
@@ -219,13 +221,7 @@ const preguntas = [
 
   <footer>
     <div class="wrap end-card">
-      <svg viewBox="0 0 160 140" aria-hidden="true">
-        <path d="M80 16c36 0 62 24 62 54 0 30-28 50-62 50s-62-20-62-50c0-16 8-30 22-40l16 14c4-10 12-18 24-28Z" fill="#e8b97e"/>
-        <g fill="#5a3218"><circle cx="52" cy="52" r="6"/><circle cx="102" cy="58" r="5"/><circle cx="58" cy="96" r="5"/><circle cx="112" cy="92" r="6"/></g>
-        <g fill="#3a1c2b"><circle cx="64" cy="76" r="4"/><circle cx="96" cy="76" r="4"/></g>
-        <path d="M72 88c4 5 12 5 16 0" fill="none" stroke="#3a1c2b" stroke-width="3" stroke-linecap="round"/>
-        <g fill="#ffb3cf"><circle cx="52" cy="86" r="5"/><circle cx="108" cy="86" r="5"/></g>
-      </svg>
+      <img class="footer-logo" src="logo-gatito.svg" alt="" width="104" height="104">
       <p><strong>Fin del capítulo.</strong> La app no toca tu juego sin copia de respaldo.</p>
     </div>
     <div class="wrap footer-bottom">
