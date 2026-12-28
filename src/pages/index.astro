@@ -1,732 +1,299 @@
 ---
 import '../styles/global.css';
+import Escena from '../components/Escena.astro';
+
+/* ===== TEXTOS: edita aquí ===== */
+const nav = [
+  ['como-funciona', 'Cómo funciona'],
+  ['programa', 'Programa'],
+  ['juegos', 'Juegos traducidos'],
+  ['motores', 'Motores'],
+  ['limites', 'Límites'],
+  ['preguntas', 'Preguntas'],
+];
+
+const cifras = [
+  ['21.986', 21986, 'líneas traducidas de Bewitching Sinners'],
+  ['2.047', 2047, 'imágenes analizadas'],
+  ['131', 131, 'paneles de texto detectados'],
+];
+
+const pasos = [
+  ['Prepara la app', 'Instala Python 3.11 o superior. Descomprime el ZIP. Haz doble clic en <code>iniciar.bat</code>. La app busca tu juego de Steam o te pide la carpeta.'],
+  ['Traduce y revisa', 'Pulsa <span class="ui-label">Traducir pendientes</span> o importa el JSON. Corrige lo que marque <span class="ui-label">Revisar sospechosas</span>.'],
+  ['Instala en el juego', 'Pulsa <span class="ui-label">Exportar (prepara los archivos)</span> y después <span class="ui-label">Instalar en el juego (crea copia antes)</span>. Si algo va mal usa <span class="ui-label">Restaurar copia…</span>'],
+];
+
+const programa = {
+  titulo: 'Otome Translator',
+  archivo: 'otome-translator.zip',
+  peso: '160 KB',
+  texto: 'El programa para Windows. Traduce, revisa e instala en tu juego. Trae los lanzadores y la guía. No trae la traducción: esa se descarga aparte.',
+  nota: 'Necesita Windows y Python 3.11 o superior (gratis). Para traducir con modelos locales también Ollama con el modelo descargado.',
+  boton: 'Descargar programa',
+};
+
+const juegos = [
+  {
+    titulo: 'Bewitching Sinners',
+    estado: 'Traducción completa',
+    archivo: 'bewitching-sinners-es.json',
+    peso: '6,4 MB',
+    lineas: '21.986',
+    porcentaje: '100 %',
+    texto: 'Toda la historia en español. Se importa desde la app y se instala en dos clics. No hace falta volver a traducir.',
+    boton: 'Descargar traducción',
+  },
+];
+
+const motores = [
+  ['TranslateGemma 12b', 'En tu ordenador (Ollama)', 'Mejor calidad. Para la pasada final.'],
+  ['llama3.1 8b', 'En tu ordenador (Ollama)', 'Más rápido. Confunde más los géneros: revisa más.'],
+  ['Google Translate', 'Online y gratis', 'Pasada rápida. Bloquea la IP hacia los 2.000 pedidos.'],
+  ['DeepL', 'Online. Solo por consola', 'Con tu clave API.'],
+];
+
+const limites = [
+  'El menú principal del juego sigue en inglés.',
+  'Los paneles translúcidos todavía no se traducen.',
+  'Conviene revisar a mano la traducción automática.',
+  'Respeta las marcas <code>{g:masculino|femenino}</code> pero no detecta todos los casos de género.',
+  'Solo está probada con Bewitching Sinners. Otros juegos de Ren’Py pueden necesitar ajustes.',
+];
+
+const preguntas = [
+  ['¿Es gratis?', 'Sí. El programa. La traducción. Python. Todo es gratis.'],
+  ['¿Tengo que saber programar?', 'No. Haces doble clic. Pulsas botones.'],
+  ['¿Necesito internet?', 'Para instalar y descargar sí. Después los modelos locales funcionan sin conexión. Google y DeepL necesitan internet.'],
+  ['¿Me puede romper el juego?', 'Antes de instalar se crea una copia de respaldo. Puedes restaurarla cuando quieras.'],
+  ['¿Traduce el texto de las imágenes?', 'Sí. Globos de diálogo planos. Botones. Texto de las ilustraciones escaneadas. Mira las excepciones en <a href="#limites">Límites</a>.'],
+  ['¿Cómo llevo la traducción a otro ordenador?', 'En la app elige <code>Archivo → Importar una traducción desde un archivo…</code>. Pulsa <span class="ui-label">Exportar a Ren’Py</span>. Después <span class="ui-label">Instalar en el juego</span>.'],
+  ['¿Qué significan «otome» y «Ren’Py»?', 'Un otome es una novela visual romántica con rutas y finales. Ren’Py es el motor con el que están hechos muchos de ellos.'],
+];
 ---
 
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Otome Translator — Menú de juego</title>
-<meta name="description" content="Otome Translator traduce juegos otome de Ren'Py en tu ordenador, te deja revisar cada línea y exporta e instala la traducción en español con copias de respaldo.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Otome Translator: juegos otome en español</title>
+  <meta name="description" content="Traduce juegos otome de Ren'Py en tu ordenador. Revisa cada línea. Instala la traducción con copia de respaldo.">
 </head>
 <body>
-<a class="skip" href="#contenido">Saltar al contenido</a>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
 
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="#inicio">
-      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <path d="M16 3l3.2 8.8L28 15l-8.8 3.2L16 27l-3.2-8.8L4 15l8.8-3.2Z" fill="currentColor"/>
-        <circle cx="16" cy="15" r="3.2" fill="#140f2e"/>
-      </svg>
-      Otome Translator
-      <span class="brand-tag">Menú de juego</span>
-    </a>
-    <nav class="site-nav" aria-label="Secciones de la página">
-      <ul>
-        <li><a href="#como-funciona">Cómo funciona</a></li>
-        <li><a href="#descargas">Descargas</a></li>
-        <li><a href="#motores">Motores</a></li>
-        <li><a href="#imagenes">Imágenes</a></li>
-        <li><a href="#preguntas">Preguntas</a></li>
-      </ul>
-    </nav>
-  </div>
-</header>
-
-<main id="contenido">
-
-  <section class="menu-hero" id="inicio" aria-labelledby="titulo-principal">
-    <svg class="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="mj-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#140f2e"/>
-          <stop offset="0.38" stop-color="#22143f"/>
-          <stop offset="0.68" stop-color="#3a1d4f"/>
-          <stop offset="0.88" stop-color="#6b2f55"/>
-          <stop offset="1" stop-color="#8a3a5c"/>
-        </linearGradient>
-        <radialGradient id="mj-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stop-color="#ffb3cf" stop-opacity="0.2"/>
-          <stop offset="1" stop-color="#ffb3cf" stop-opacity="0"/>
-        </radialGradient>
-        <radialGradient id="mj-moon" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stop-color="#fff6dd" stop-opacity="0.95"/>
-          <stop offset="0.55" stop-color="#ffe3b0" stop-opacity="0.5"/>
-          <stop offset="1" stop-color="#ffe3b0" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="mj-hill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#2a1645"/>
-          <stop offset="1" stop-color="#160e30"/>
-        </linearGradient>
-        <linearGradient id="mj-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffe9b8"/>
-          <stop offset="0.5" stop-color="#f5cd7a"/>
-          <stop offset="1" stop-color="#c79a4a"/>
-        </linearGradient>
-        <linearGradient id="mj-manor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#241539"/>
-          <stop offset="1" stop-color="#150e2d"/>
-        </linearGradient>
-      </defs>
-
-      <!-- Sky glow layer -->
-      <g class="parallax-layer" data-parallax="0.03">
-        <rect x="0" y="-60" width="1440" height="1020" fill="url(#mj-sky)"/>
-        <ellipse cx="720" cy="300" rx="540" ry="270" fill="url(#mj-glow)"/>
-
-        <!-- Stars -->
-        <g fill="#ffe9b8">
-          <circle class="twinkle" cx="120" cy="120" r="2.4"/>
-          <circle class="twinkle-2" cx="250" cy="70" r="1.8"/>
-          <circle class="twinkle" cx="360" cy="160" r="2"/>
-          <circle class="twinkle-2" cx="520" cy="86" r="1.8"/>
-          <circle class="twinkle" cx="690" cy="132" r="2.2"/>
-          <circle class="twinkle-2" cx="840" cy="74" r="1.8"/>
-          <circle class="twinkle" cx="980" cy="150" r="2"/>
-          <circle class="twinkle-2" cx="1330" cy="110" r="2.2"/>
-          <circle class="twinkle" cx="1390" cy="260" r="1.8"/>
-          <circle class="twinkle-2" cx="70" cy="280" r="2"/>
-          <path class="twinkle" d="M470 214l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
-          <path class="twinkle-2" d="M900 250l2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6Z"/>
-          <path class="twinkle" d="M190 330l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4Z"/>
-        </g>
-      </g>
-
-      <!-- Moon layer -->
-      <g class="parallax-layer" data-parallax="0.06">
-        <circle class="pulse" cx="1200" cy="188" r="210" fill="url(#mj-moon)"/>
-        <circle cx="1200" cy="188" r="92" fill="#fff3d6"/>
-        <circle cx="1230" cy="166" r="82" fill="#241540"/>
-        <circle cx="1168" cy="150" r="7" fill="#f5cd7a" opacity="0.45"/>
-        <circle cx="1150" cy="212" r="4.5" fill="#f5cd7a" opacity="0.4"/>
-        <circle cx="1200" cy="188" r="128" fill="none" stroke="#f5cd7a" stroke-width="1.5" stroke-dasharray="3 12" opacity="0.65"/>
-      </g>
-
-      <!-- Clouds layer -->
-      <g class="parallax-layer" data-parallax="0.05" fill="#f5cd7a" opacity="0.10">
-        <ellipse cx="210" cy="220" rx="190" ry="30"/>
-        <ellipse cx="330" cy="200" rx="110" ry="22"/>
-        <ellipse cx="1010" cy="330" rx="220" ry="30"/>
-        <ellipse cx="880" cy="350" rx="120" ry="22"/>
-      </g>
-
-      <!-- Distant manor silhouette -->
-      <g class="parallax-layer" data-parallax="0.10">
-        <g fill="url(#mj-manor)">
-          <path d="M60 640V470l38-34 38 34v44h26v-98l30-30 30 30v98h40v-56h52v56h34v-124l42-40 42 40v124h40v-70l34-30 34 30v70h30v170Z"/>
-          <path d="M96 400l2-22 2 22ZM128 400l2-22 2 22ZM214 436l2-26 2 26ZM346 370l2-26 2 26ZM462 410l2-20 2 20Z"/>
-        </g>
-        <g fill="#f5cd7a" opacity="0.75">
-          <rect x="112" y="500" width="8" height="12" rx="2"/>
-          <rect x="214" y="470" width="8" height="12" rx="2"/>
-          <rect x="352" y="440" width="8" height="14" rx="2"/>
-          <rect x="378" y="440" width="8" height="14" rx="2"/>
-          <rect x="352" y="480" width="8" height="14" rx="2"/>
-        </g>
-      </g>
-
-      <!-- Hills -->
-      <g class="parallax-layer" data-parallax="0.15">
-        <path d="M0 664c170-60 340-64 520-8s390 64 610 6 230-58 310-34v272H0Z" fill="url(#mj-hill)"/>
-        <path d="M0 730c220-54 420-36 640 14s420 40 600-12 200-40 200-40v208H0Z" fill="#120b28"/>
-      </g>
-
-      <!-- Garden arch and path -->
-      <path d="M720 900c-20-100 0-170 0-170" fill="none" stroke="#0d0820" stroke-width="64" opacity="0.55"/>
-      <g fill="none" stroke="#f5cd7a" opacity="0.35">
-        <path d="M520 760V520a200 200 0 0 1 400 0v240" stroke-width="2"/>
-        <path d="M560 760V530a160 160 0 0 1 320 0v230" stroke-width="1.5"/>
-      </g>
-
-      <!-- Foreground rose bushes -->
-      <g fill="#120b28">
-        <path d="M0 900V760c70-30 140-26 200 6 50-46 130-48 190-4 50-30 110-28 150 8v130Z"/>
-        <path d="M1440 900V742c-80-26-150-18-210 16-54-44-136-42-190 4-48-28-108-22-148 12v126Z"/>
-      </g>
-      <g>
-        <g transform="translate(88 756)"><circle r="30" fill="#9c2f52"/><circle r="20" fill="#d75880"/><circle r="10" fill="#ffb3cf"/></g>
-        <g transform="translate(198 802)"><circle r="24" fill="#9c2f52"/><circle r="16" fill="#d75880"/><circle r="8" fill="#ffb3cf"/></g>
-        <g transform="translate(300 760)"><circle r="27" fill="#9c2f52"/><circle r="18" fill="#d75880"/><circle r="9" fill="#ffb3cf"/></g>
-        <g transform="translate(402 818)"><circle r="22" fill="#9c2f52"/><circle r="14" fill="#d75880"/><circle r="7" fill="#ffb3cf"/></g>
-        <g transform="translate(1352 752)"><circle r="30" fill="#9c2f52"/><circle r="20" fill="#d75880"/><circle r="10" fill="#ffb3cf"/></g>
-        <g transform="translate(1244 804)"><circle r="24" fill="#9c2f52"/><circle r="16" fill="#d75880"/><circle r="8" fill="#ffb3cf"/></g>
-        <g transform="translate(1142 760)"><circle r="27" fill="#9c2f52"/><circle r="18" fill="#d75880"/><circle r="9" fill="#ffb3cf"/></g>
-        <g transform="translate(1040 820)"><circle r="22" fill="#9c2f52"/><circle r="14" fill="#d75880"/><circle r="7" fill="#ffb3cf"/></g>
-      </g>
-
-      <!-- Rose vines on arch -->
-      <g fill="#ffb3cf">
-        <circle cx="600" cy="640" r="9"/><circle cx="560" cy="560" r="8"/><circle cx="590" cy="470" r="10"/>
-        <circle cx="640" cy="410" r="9"/><circle cx="720" cy="380" r="11"/><circle cx="800" cy="410" r="9"/>
-        <circle cx="850" cy="470" r="10"/><circle cx="880" cy="560" r="8"/><circle cx="840" cy="640" r="9"/>
-      </g>
-      <g fill="#d75880" opacity="0.85">
-        <circle cx="604" cy="644" r="13"/><circle cx="556" cy="556" r="12"/><circle cx="586" cy="466" r="14"/>
-        <circle cx="636" cy="406" r="13"/><circle cx="720" cy="374" r="15"/><circle cx="804" cy="406" r="13"/>
-        <circle cx="856" cy="466" r="14"/><circle cx="884" cy="556" r="12"/><circle cx="836" cy="644" r="13"/>
-      </g>
-
-      <!-- Ornamental gold corners -->
-      <g fill="none" stroke="url(#mj-gold)" stroke-width="2.4" stroke-linecap="round">
-        <path d="M34 124V58a24 24 0 0 1 24-24h66"/>
-        <path d="M34 154c22 0 38 12 46 32 5 14 1 26-8 28-8 2-14-4-13-12 1-8 8-12 15-9"/>
-        <path d="M1406 124V58a24 24 0 0 0-24-24h-66"/>
-        <path d="M1406 154c-22 0-38 12-46 32-5 14-1 26 8 28 8 2 14-4 13-12-1-8-8-12-15-9"/>
-      </g>
-
-      <!-- Floating petals and hearts -->
-      <g>
-        <path class="petal-a" d="M1010 520c10 4 15 12 14 24-11-3-16-11-14-24Z" fill="#ffb3cf" opacity="0.8"/>
-        <path class="petal-b" d="M310 540c-10 4-15 12-14 24 11-3 16-11 14-24Z" fill="#ffb3cf" opacity="0.75"/>
-        <path class="petal-c" d="M1180 600c10 4 15 12 14 24-11-3-16-11-14-24Z" fill="#f5cd7a" opacity="0.7"/>
-        <path class="petal-a" d="M250 620c-10 4-15 12-14 24 11-3 16-11 14-24Z" fill="#f5cd7a" opacity="0.6"/>
-        <path class="petal-b" d="M970 300c9 4 14 11 13 22-10-3-15-10-13-22Z" fill="#ffb3cf" opacity="0.7"/>
-        <path d="M1080 460c-13-10-26-17-26-30 0-8 6-15 15-15 5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 7 15 15 0 13-13 20-26 30Z" fill="#ffb3cf" opacity="0.65"/>
-        <path d="M360 440c-10-8-20-13-20-23 0-6 5-11 11-11 4 0 7 2 9 5 2-3 5-5 9-5 6 0 11 5 11 11 0 10-10 15-20 23Z" fill="#ffb3cf" opacity="0.55"/>
-      </g>
-    </svg>
-
-    <div class="hero-shade" aria-hidden="true"></div>
-
-    <div class="wrap hero-content">
-      <p class="menu-eyebrow"><span class="star" aria-hidden="true">✦</span> Traducción local para otome de Ren'Py <span class="star" aria-hidden="true">✦</span></p>
-      <h1 id="titulo-principal">Otome Translator</h1>
-      <svg class="title-ornament" viewBox="0 0 330 26" aria-hidden="true" focusable="false">
-        <path d="M4 13h120M206 13h120" stroke="currentColor" stroke-width="1.5"/>
-        <path d="M165 3l10 10-10 10-10-10Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
-        <circle cx="165" cy="13" r="3" fill="currentColor"/>
-        <path d="M138 13c8-8 15-8 20 0-5 8-12 8-20 0ZM192 13c-8-8-15-8-20 0 5 8 12 8 20 0Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
-        <circle cx="126" cy="13" r="2.5" fill="currentColor"/>
-        <circle cx="204" cy="13" r="2.5" fill="currentColor"/>
-      </svg>
-      <p class="menu-promise">Tu historia de amor <strong>ahora en español</strong>. Una app para Windows que traduce juegos otome de Ren'Py para que los juegues en español sin saber programar.<span class="blink-cursor" aria-hidden="true"></span></p>
-
-      <nav class="game-menu" aria-label="Menú principal de la página">
-        <ul>
-          <li><a href="#como-funciona">Traducir</a></li>
-          <li><a href="#revisar">Revisar</a></li>
-          <li><a href="#instalar">Instalar</a></li>
-          <li><a href="#descargas">Descargar</a></li>
-          <li><a href="#motores">Motores</a></li>
-        </ul>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#inicio">✦ Otome Translator</a>
+      <nav aria-label="Secciones">
+        {nav.map(([id, texto]) => <a href={`#${id}`}>{texto}</a>)}
       </nav>
-
-      <p class="menu-hint">Baja para ver más <span class="down" aria-hidden="true">▼</span></p>
     </div>
-  </section>
+  </header>
 
-  <section class="stats-section" aria-label="Números verificados de Otome Translator">
-    <div class="wrap">
-      <ul class="stats">
-        <li><strong><span class="count" data-count="21986">21.986</span> de <span class="count" data-count="21986">21.986</span></strong><span>líneas traducidas · 100 %</span></li>
-        <li><strong><span class="count" data-count="2047">2.047</span></strong><span>imágenes analizadas</span></li>
-        <li><strong><span class="count" data-count="131">131</span></strong><span>paneles de texto detectados</span></li>
-        <li><strong><span class="count" data-count="402">402</span></strong><span>pruebas automáticas en verde</span></li>
-        <li><strong>6,4 MB</strong><span>paquete portable en exportacion/</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="en-10-segundos" class="section-pad band-deep" aria-labelledby="titulo-diez-segundos">
-    <div class="wrap">
-      <div class="chapter-head" data-reveal="0">
-        <p class="chapter-tag">Sin vueltas</p>
-        <h2 id="titulo-diez-segundos">En 10 segundos</h2>
-        <p class="section-intro">Lo que hace la app en tres ideas.</p>
-      </div>
-
-      <div class="benefits">
-        <article class="benefit-card" data-reveal="0">
-          <h3>Tu juego en español</h3>
-          <p>Traduce los diálogos y el texto de las imágenes de juegos otome de Ren'Py.</p>
-        </article>
-        <article class="benefit-card" data-reveal="1">
-          <h3>Sin saber programar</h3>
-          <p>Haces doble clic. Pulsas botones. Revisas el resultado.</p>
-        </article>
-        <article class="benefit-card" data-reveal="2">
-          <h3>Tu juego a salvo</h3>
-          <p>Todo lleva copia de respaldo y se restaura cuando quieras.</p>
-        </article>
-      </div>
-
-      <div class="glossary-wrap" data-reveal="1">
-        <h3 class="subhead">En palabras simples</h3>
-        <dl class="glossary">
-          <div>
-            <dt>Otome</dt>
-            <dd>Una novela visual con rutas y finales.</dd>
-          </div>
-          <div>
-            <dt>Ren'Py</dt>
-            <dd>El motor que usan muchos juegos otome.</dd>
-          </div>
-          <div>
-            <dt>Motor de traducción</dt>
-            <dd>El que genera el texto en español: local en tu ordenador o un servicio online.</dd>
-          </div>
-          <div>
-            <dt>Paquete</dt>
-            <dd>El archivo JSON con la traducción completa. Sirve para importarla en la app o llevarla a otro ordenador.</dd>
-          </div>
-        </dl>
-      </div>
-    </div>
-  </section>
-
-  <section id="como-funciona" class="section-pad band-night" aria-labelledby="titulo-como-funciona">
-    <div class="wrap">
-      <div class="chapter-head" data-reveal="0">
-        <p class="chapter-tag">Cómo funciona</p>
-        <h2 id="titulo-como-funciona">¿Cómo se instala?</h2>
-        <p class="section-intro">Tres pasos. Abres la app. Traduces o importas. Lo instalas en el juego.</p>
-      </div>
-
-      <div class="steps">
-        <article class="step-card" data-reveal="0">
-          <div class="step-top">
-            <p class="step-num" aria-hidden="true">1</p>
-            <h3>Abre la app</h3>
-          </div>
-          <p>Haz doble clic en <code>iniciar.bat</code> y la app busca tu juego de Steam (o te pide la carpeta).</p>
-        </article>
-
-        <article class="step-card" id="revisar" data-reveal="1">
-          <div class="step-top">
-            <p class="step-num" aria-hidden="true">2</p>
-            <h3>Traduce y revisa</h3>
-          </div>
-          <p>Pulsa <span class="ui-label">Traducir pendientes</span> o importa el JSON. Corrige lo que marque <span class="ui-label">Revisar sospechosas</span>.</p>
-        </article>
-
-        <article class="step-card" id="instalar" data-reveal="2">
-          <div class="step-top">
-            <p class="step-num" aria-hidden="true">3</p>
-            <h3>Instala en el juego</h3>
-          </div>
-          <p>Pulsa <span class="ui-label">Exportar (prepara los archivos)</span> e <span class="ui-label">Instalar en el juego (crea copia antes)</span>.</p>
-        </article>
-      </div>
-
-      <p class="summary-line" data-reveal="0"><strong>En resumen:</strong> abres la app. Traduces o importas. Lo instalas con copia de seguridad. Si algo va mal <span class="ui-label">Restaurar copia…</span> lo devuelve todo atrás.</p>
-    </div>
-  </section>
-
-  <section id="descargas" class="section-pad band-deep" aria-labelledby="titulo-descargas">
-    <div class="wrap">
-      <div class="chapter-head" data-reveal="0">
-        <p class="chapter-tag">Descargas</p>
-        <h2 id="titulo-descargas">¿Qué tengo que descargar?</h2>
-        <p class="section-intro">Dos archivos. Dos funciones: el programa y la traducción.</p>
-      </div>
-
-      <div class="download-grid">
-        <article class="download-card" data-reveal="0">
-          <p class="download-kicker">Programa</p>
-          <h3>Otome Translator</h3>
-          <p class="download-file">otome-translator.zip · 160 KB</p>
-          <p>Requiere Windows y Python 3.11 o más (gratis).</p>
-          <p class="download-extra">Incluye <code>iniciar.bat</code> e <code>iniciar-con-ollama.bat</code>.</p>
-          <a class="btn" href="descargas/otome-translator.zip" download>Descargar programa (ZIP)</a>
-        </article>
-
-        <article class="download-card" data-reveal="1">
-          <p class="download-kicker">Traducción</p>
-          <h3>Bewitching Sinners</h3>
-          <p class="download-file">bewitching-sinners-es.json · 6,4 MB</p>
-          <p>La traducción completa de Bewitching Sinners. Se importa desde la app.</p>
-          <p class="download-extra">También sirve para llevarla a otro ordenador sin volver a traducir.</p>
-          <a class="btn" href="descargas/bewitching-sinners-es.json" download>Descargar traducción (JSON)</a>
-        </article>
-      </div>
-
-      <p class="downloads-note" data-reveal="2">El ZIP es el programa. El JSON es la traducción. Descárgalos por separado. Instalas el programa. Importas el JSON desde la app. La app copia la traducción dentro del juego con copia de seguridad.</p>
-    </div>
-  </section>
-
-  <section id="motores" class="section-pad band-night" aria-labelledby="titulo-motores">
-    <div class="wrap">
-      <div class="chapter-head" data-reveal="0">
-        <p class="chapter-tag">Motores</p>
-        <h2 id="titulo-motores">¿Qué motor elijo?</h2>
-        <p class="section-intro">La app ofrece tres motores en pantalla. DeepL existe solo por consola.</p>
-      </div>
-
-      <div class="table-scroll" data-reveal="0">
-        <table class="engine-table">
-          <caption class="sr-only">Comparativa de motores de traducción</caption>
-          <thead>
-            <tr>
-              <th scope="col">Motor</th>
-              <th scope="col">Dónde corre</th>
-              <th scope="col">Cuándo usarlo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">TranslateGemma 12b</th>
-              <td>Local (Ollama)</td>
-              <td>Mejor calidad. Recomendado para la pasada final.</td>
-            </tr>
-            <tr>
-              <th scope="row">llama3.1 8b</th>
-              <td>Local (Ollama)</td>
-              <td>Más rápido. Revisa más porque confunde géneros.</td>
-            </tr>
-            <tr>
-              <th scope="row">Google Translate</th>
-              <td>Online y gratis</td>
-              <td>Pasada rápida. Se bloquea por IP a los ~2.000 pedidos.</td>
-            </tr>
-            <tr>
-              <th scope="row">DeepL</th>
-              <td>Online y solo consola</td>
-              <td>Con tu clave API. No aparece en la interfaz.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p class="summary-line" data-reveal="1"><strong>En resumen:</strong> TranslateGemma para la pasada final. llama3.1 si tienes prisa. Google o DeepL si necesitas internet.</p>
-    </div>
-  </section>
-
-  <section id="imagenes" class="section-pad band-deep" aria-labelledby="titulo-imagenes">
-    <div class="wrap">
-      <div class="chapter-head" data-reveal="0">
-        <p class="chapter-tag">Texto en imágenes</p>
-        <h2 id="titulo-imagenes">¿Y el texto dentro de las imágenes?</h2>
-        <p class="section-intro">Parte del texto de un otome está dibujado en las ilustraciones. La app lo detecta y lo repinta en español.</p>
-      </div>
-
-      <div class="panel-box images-panel" data-reveal="0">
-        <h3>Qué traduce</h3>
-        <ul class="tick-list">
-          <li>Globos de diálogo planos repintados en español.</li>
-          <li>Arte de los botones de interfaz.</li>
-          <li>Texto detectado en las ilustraciones escaneadas.</li>
-        </ul>
-        <p class="honest-note">Los casos que quedan fuera están en <a href="#limites">Límites honestos</a>.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="preguntas" class="section-pad band-night" aria-labelledby="titulo-preguntas">
-    <div class="wrap">
-      <div class="chapter-head" data-reveal="0">
-        <p class="chapter-tag">Ayuda</p>
-        <h2 id="titulo-preguntas">Preguntas frecuentes</h2>
-        <p class="section-intro">Respuestas cortas antes de descargar nada. Pulsa una pregunta para ver la respuesta.</p>
-      </div>
-
-      <div class="faq-list">
-        <details data-reveal="0">
-          <summary>¿Es gratis?</summary>
-          <div class="faq-answer">
-            <p>Sí. El programa y la traducción son gratis. Solo necesitas tu ordenador y Python. Python también es gratis.</p>
-          </div>
-        </details>
-
-        <details data-reveal="1">
-          <summary>¿Necesito internet?</summary>
-          <div class="faq-answer">
-            <p>Solo para instalar Python y descargar los archivos. La traducción con modelos locales funciona sin conexión. Google Translate y DeepL sí piden internet.</p>
-          </div>
-        </details>
-
-        <details data-reveal="2">
-          <summary>¿Me puede romper el juego?</summary>
-          <div class="faq-answer">
-            <p>No: antes de instalar nada se crea una copia de respaldo y puedes restaurarla cuando quieras.</p>
-          </div>
-        </details>
-
-        <details data-reveal="3">
-          <summary>¿Sirve para otros juegos otome?</summary>
-          <div class="faq-answer">
-            <p>Está pensada para juegos de Ren'Py. Hoy está probada con Bewitching Sinners.</p>
-          </div>
-        </details>
-
-        <details data-reveal="4">
-          <summary>¿Tengo que saber programar?</summary>
-          <div class="faq-answer">
-            <p>No: haces doble clic en <code>iniciar.bat</code> y pulsas botones.</p>
-          </div>
-        </details>
-
-        <details data-reveal="5">
-          <summary>¿Por qué pide Python?</summary>
-          <div class="faq-answer">
-            <p>Porque la app está escrita en Python. Es lo único que hay que instalar.</p>
-          </div>
-        </details>
-
-        <details data-reveal="6">
-          <summary>¿Qué queda en inglés?</summary>
-          <div class="faq-answer">
-            <p>El menú principal del juego y los paneles translúcidos. Lo detallamos en <a href="#limites">Límites honestos</a>.</p>
-          </div>
-        </details>
-
-        <details data-reveal="0">
-          <summary>¿Cómo llevo la traducción a otro ordenador?</summary>
-          <div class="faq-answer">
-            <p>Abre la app allí. Elige <code>Archivo → Importar una traducción desde un archivo…</code> y pulsa <span class="ui-label">Exportar a Ren'Py</span> e <span class="ui-label">Instalar en el juego</span>.</p>
-          </div>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section id="limites" class="section-pad band-deep" aria-labelledby="titulo-limites">
-    <div class="wrap">
-      <div class="chapter-head" data-reveal="0">
-        <p class="chapter-tag">Límites honestos</p>
-        <h2 id="titulo-limites">¿Qué límites tiene?</h2>
-        <p class="section-intro">Esto es lo que la app todavía no hace o hace a medias. Dicho sin rodeos.</p>
-      </div>
-
-      <div class="limits-box" data-reveal="0">
-        <ul class="limit-list">
-          <li>El menú principal del juego sigue en inglés.</li>
-          <li>Los paneles translúcidos todavía no se traducen.</li>
-          <li>La traducción automática conviene revisarla a mano.</li>
-          <li>Respeta las marcas <code>{'{g:masculino|femenino}'}</code> pero el escaneo no detecta todos los casos de género.</li>
-          <li>Está probada con Bewitching Sinners. Otros juegos de Ren'Py pueden necesitar ajustes.</li>
-        </ul>
-      </div>
-
-      <p class="summary-line" data-reveal="1"><strong>En resumen:</strong> la app no toca tu juego sin copia de respaldo y no lo traduce todo.</p>
-    </div>
-  </section>
-
-</main>
-
-<footer class="site-footer" id="arranque">
-  <div class="footer-lace" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="footer-grid">
-      <div class="cookie-card">
-        <svg viewBox="0 0 160 140" aria-hidden="true" focusable="false">
-          <ellipse cx="80" cy="128" rx="58" ry="9" fill="#120b28"/>
-          <path d="M80 16c36 0 62 24 62 54 0 30-28 50-62 50s-62-20-62-50c0-16 8-30 22-40l16 14c4-10 12-18 24-28Z" fill="#e8b97e"/>
-          <path d="M118 30c-6 10-4 22 6 30-14 0-26-10-30-24 8-4 16-6 24-6Z" fill="#c9894e"/>
-          <path d="M80 16c10 0 19 2 27 5l-12 16c-5-9-10-15-15-21Z" fill="#f6d7ac"/>
-          <g fill="#5a3218">
-            <circle cx="52" cy="52" r="6"/>
-            <circle cx="102" cy="58" r="5"/>
-            <circle cx="58" cy="96" r="4.5"/>
-            <circle cx="112" cy="92" r="6"/>
-            <circle cx="82" cy="40" r="4"/>
-            <circle cx="88" cy="110" r="3.5"/>
-          </g>
-          <g fill="#3a1c2b">
-            <circle cx="64" cy="76" r="4"/>
-            <circle cx="96" cy="76" r="4"/>
-          </g>
-          <path d="M72 88c4 5 12 5 16 0" fill="none" stroke="#3a1c2b" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="54" cy="86" r="5" fill="#ffb3cf" opacity="0.8"/>
-          <circle cx="106" cy="86" r="5" fill="#ffb3cf" opacity="0.8"/>
-          <path class="cookie-heart" d="M80 64c-4-3-8-6-8-10 0-3 2-5 5-5 1 0 2 1 3 2 1-1 2-2 3-2 3 0 5 2 5 5 0 4-4 7-8 10Z" fill="#ff7fa9"/>
-          <path d="M80 22l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" fill="#f5cd7a" opacity="0.9"/>
+  <main id="contenido">
+    <section class="hero" id="inicio">
+      <Escena />
+      <div class="wrap hero-content">
+        <h1>Otome Translator</h1>
+        <svg class="ornament" viewBox="0 0 330 26" aria-hidden="true">
+          <path d="M4 13h120M206 13h120M138 13c8-8 15-8 20 0-5 8-12 8-20 0ZM192 13c-8-8-15-8-20 0 5 8 12 8 20 0ZM165 3l10 10-10 10-10-10Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="165" cy="13" r="3" fill="currentColor"/>
         </svg>
-        <p><strong>Fin del capítulo (por ahora).</strong> Sin sustos: la app no toca tu juego sin copia de respaldo.</p>
+        <p>Juega en español a tus otome de Ren’Py. Una app para Windows que traduce. Sin saber programar.</p>
+        <div class="actions">
+          <a class="btn" href="#programa">Descargar programa</a>
+          <a class="btn btn-ghost" href="#juegos">Ver traducciones</a>
+        </div>
       </div>
+      <a class="scroll-cue" href="#como-funciona" aria-label="Bajar a cómo funciona"><span aria-hidden="true">▼</span></a>
+    </section>
 
-      <div>
-        <h2>Cómo arrancar</h2>
-        <ol class="start-steps">
-          <li>Descarga el <a href="#descargas">ZIP</a> y descomprímelo en una carpeta.</li>
-          <li>Instala Python 3.11 o superior si no lo tienes.</li>
-          <li>Haz doble clic en <code>iniciar.bat</code> (o <code>iniciar-con-ollama.bat</code> para traducir con modelo local).</li>
+    <ul class="wrap stats" data-reveal>
+      {cifras.map(([visible, valor, texto]) => (
+        <li>
+          <strong class="contador" data-valor={valor} data-texto={visible}>{visible}</strong>
+          <span>{texto}</span>
+        </li>
+      ))}
+    </ul>
+
+    <section class="block block--pasos" id="como-funciona">
+      <div class="wrap">
+        <p class="kicker-line" data-reveal>Capítulo 01</p>
+        <h2 data-reveal>Cómo funciona</h2>
+        <ol class="grid steps">
+          {pasos.map(([titulo, texto]) => (
+            <li class="card" data-reveal><h3>{titulo}</h3><p set:html={texto} /></li>
+          ))}
         </ol>
       </div>
+    </section>
 
+    <section class="block alt block--programa" id="programa">
+      <div class="wrap narrow">
+        <p class="kicker-line" data-reveal>Capítulo 02</p>
+        <h2 data-reveal>Descarga el programa</h2>
+        <p class="intro" data-reveal>Es lo primero que necesitas. Un ZIP con la app. Después bajas la traducción.</p>
+        <article class="card download programa-card" data-reveal>
+          <div class="download-head">
+            <span class="badge-icon" aria-hidden="true">⚙</span>
+            <div>
+              <p class="kicker">El programa</p>
+              <h3>{programa.titulo}</h3>
+              <p class="file">{programa.archivo} ({programa.peso})</p>
+            </div>
+          </div>
+          <p>{programa.texto}</p>
+          <p class="fine">{programa.nota}</p>
+          <a class="btn" href={`descargas/${programa.archivo}`} download>{programa.boton}</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="block block--juegos" id="juegos">
+      <div class="wrap narrow">
+        <p class="kicker-line" data-reveal>Capítulo 03</p>
+        <h2 data-reveal>Juegos traducidos</h2>
+        <p class="intro" data-reveal>Traducciones listas para descargar. Elige tu juego y baja el archivo.</p>
+        <ul class="juegos-lista">
+          {juegos.map((j) => (
+            <li class="card juego-card" data-reveal>
+              <div class="juego-head">
+                <div>
+                  <h3>{j.titulo}</h3>
+                  <p class="kicker">{j.estado}</p>
+                </div>
+                <span class="sello" aria-hidden="true">✦</span>
+              </div>
+              <ul class="juego-datos">
+                <li><strong>{j.lineas}</strong><span>líneas</span></li>
+                <li><strong>{j.porcentaje}</strong><span>traducido</span></li>
+                <li><strong>{j.peso}</strong><span>archivo</span></li>
+              </ul>
+              <p>{j.texto}</p>
+              <p class="file">{j.archivo}</p>
+              <a class="btn" href={`descargas/${j.archivo}`} download>{j.boton}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="block alt block--motores" id="motores">
+      <div class="wrap narrow">
+        <p class="kicker-line" data-reveal>Capítulo 04</p>
+        <h2 data-reveal>¿Qué motor elijo?</h2>
+        <div class="table-scroll" data-reveal>
+          <table>
+            <thead><tr><th>Motor</th><th>Dónde funciona</th><th>Cuándo usarlo</th></tr></thead>
+            <tbody>
+              {motores.map(([m, donde, uso]) => <tr><th scope="row">{m}</th><td>{donde}</td><td>{uso}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block--limites" id="limites">
+      <div class="wrap narrow">
+        <p class="kicker-line" data-reveal>Capítulo 05</p>
+        <h2 data-reveal>Lo que todavía no hace</h2>
+        <ul class="card limits" data-reveal>
+          {limites.map((texto) => <li set:html={texto} />)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="block alt block--preguntas" id="preguntas">
+      <div class="wrap narrow">
+        <p class="kicker-line" data-reveal>Capítulo 06</p>
+        <h2 data-reveal>Preguntas frecuentes</h2>
+        {preguntas.map(([p, r]) => (
+          <details data-reveal><summary>{p}</summary><div class="faq-body"><p set:html={r} /></div></details>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap end-card">
+      <svg viewBox="0 0 160 140" aria-hidden="true">
+        <path d="M80 16c36 0 62 24 62 54 0 30-28 50-62 50s-62-20-62-50c0-16 8-30 22-40l16 14c4-10 12-18 24-28Z" fill="#e8b97e"/>
+        <g fill="#5a3218"><circle cx="52" cy="52" r="6"/><circle cx="102" cy="58" r="5"/><circle cx="58" cy="96" r="5"/><circle cx="112" cy="92" r="6"/></g>
+        <g fill="#3a1c2b"><circle cx="64" cy="76" r="4"/><circle cx="96" cy="76" r="4"/></g>
+        <path d="M72 88c4 5 12 5 16 0" fill="none" stroke="#3a1c2b" stroke-width="3" stroke-linecap="round"/>
+        <g fill="#ffb3cf"><circle cx="52" cy="86" r="5"/><circle cx="108" cy="86" r="5"/></g>
+      </svg>
+      <p><strong>Fin del capítulo.</strong> La app no toca tu juego sin copia de respaldo.</p>
     </div>
-    <div class="footer-bottom">
-      <span>Hecho con cariño para otome en español · El programa y la traducción se descargan por separado. La app los instala con copia de respaldo.</span>
-      <a href="#inicio">Volver al menú</a>
+    <div class="wrap footer-bottom">
+      <span>Hecho con cariño para jugar otome en español.</span>
+      <a href="#inicio">Volver arriba</a>
     </div>
-  </div>
-</footer>
+  </footer>
 
-<script is:inline>
-(function () {
-  'use strict';
+  <script is:inline>
+    (function () {
+      var raiz = document.documentElement;
+      var quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  var raiz = document.documentElement;
-  var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  function prefiereMenosMovimiento() { return !!(reduceQuery && reduceQuery.matches); }
-
-  /* ---------- Contadores animados ---------- */
-  var formatoNumero = null;
-  try {
-    formatoNumero = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
-  } catch (e) {
-    formatoNumero = null;
-  }
-  function formatearNumero(n) {
-    if (formatoNumero) return formatoNumero.format(n);
-    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  }
-
-  var contadores = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
-  var contadorRAF = null;
-
-  function ponerContadoresFinales() {
-    if (contadorRAF) {
-      window.cancelAnimationFrame(contadorRAF);
-      contadorRAF = null;
-    }
-    contadores.forEach(function (el) {
-      el.textContent = formatearNumero(Number(el.getAttribute('data-count')) || 0);
-    });
-  }
-
-  function animarContadores() {
-    if (prefiereMenosMovimiento() || !contadores.length) {
-      ponerContadoresFinales();
-      return;
-    }
-    var duracion = 1400;
-    var inicio = null;
-    var objetivos = contadores.map(function (el) {
-      return { el: el, valor: Number(el.getAttribute('data-count')) || 0 };
-    });
-    objetivos.forEach(function (item) { item.el.textContent = formatearNumero(0); });
-
-    function paso(ts) {
-      if (prefiereMenosMovimiento()) {
-        ponerContadoresFinales();
-        return;
-      }
-      if (inicio === null) inicio = ts;
-      var progreso = Math.min((ts - inicio) / duracion, 1);
-      var suavizado = 1 - Math.pow(1 - progreso, 3);
-      objetivos.forEach(function (item) {
-        item.el.textContent = formatearNumero(Math.round(item.valor * suavizado));
-      });
-      if (progreso < 1) {
-        contadorRAF = window.requestAnimationFrame(paso);
+      /* Aparición al hacer scroll */
+      if ('IntersectionObserver' in window && !quieto.matches) {
+        var obs = new IntersectionObserver(function (lista) {
+          lista.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add('visto'); obs.unobserve(e.target); }
+          });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('[data-reveal]').forEach(function (el) { obs.observe(el); });
+        raiz.classList.add('animar');
       } else {
-        contadorRAF = null;
-        objetivos.forEach(function (item) {
-          item.el.textContent = formatearNumero(item.valor);
-        });
+        document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('visto'); });
       }
-    }
-    contadorRAF = window.requestAnimationFrame(paso);
-  }
 
-  var observadorContadores = null;
-  var tiraStats = document.querySelector('.stats');
-  if (tiraStats && !prefiereMenosMovimiento() && 'IntersectionObserver' in window) {
-    observadorContadores = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (entrada) {
-        if (entrada.isIntersecting) {
-          animarContadores();
-          if (observadorContadores) observadorContadores.unobserve(entrada.target);
+      /* Contadores animados de las cifras */
+      var contadores = document.querySelectorAll('.contador');
+      function formatear(n) { return n.toLocaleString('es-ES'); }
+      function contar(el) {
+        var objetivo = Number(el.dataset.valor) || 0;
+        if (quieto.matches || objetivo === 0) { el.textContent = el.dataset.texto; return; }
+        var inicio = null;
+        var duracion = 1200;
+        function paso(t) {
+          if (!inicio) inicio = t;
+          var p = Math.min(1, (t - inicio) / duracion);
+          var suave = 1 - Math.pow(1 - p, 3);
+          el.textContent = formatear(Math.round(objetivo * suave));
+          if (p < 1) requestAnimationFrame(paso);
+          else el.textContent = el.dataset.texto;
         }
-      });
-    }, { threshold: 0.25 });
-    observadorContadores.observe(tiraStats);
-  }
+        requestAnimationFrame(paso);
+      }
+      if ('IntersectionObserver' in window) {
+        var obsC = new IntersectionObserver(function (lista) {
+          lista.forEach(function (e) {
+            if (e.isIntersecting) { contar(e.target); obsC.unobserve(e.target); }
+          });
+        }, { threshold: 0.6 });
+        contadores.forEach(function (el) { obsC.observe(el); });
+      }
 
-  /* ---------- Revelado al hacer scroll ---------- */
-  var revelables = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
-  var observadorRevelado = null;
-
-  function mostrarTodoRevelado() {
-    raiz.classList.remove('reveal-ready');
-    revelables.forEach(function (el) { el.classList.add('is-visible'); });
-  }
-
-  function prepararRevelado() {
-    if (!revelables.length) return;
-    if (prefiereMenosMovimiento() || !('IntersectionObserver' in window)) {
-      mostrarTodoRevelado();
-      return;
-    }
-    raiz.classList.add('reveal-ready');
-    observadorRevelado = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (entrada) {
-        if (entrada.isIntersecting) {
-          entrada.target.classList.add('is-visible');
-          if (observadorRevelado) observadorRevelado.unobserve(entrada.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
-    revelables.forEach(function (el) { observadorRevelado.observe(el); });
-  }
-
-  /* ---------- Paralaje suave del escenario ---------- */
-  var hero = document.querySelector('.menu-hero');
-  var capasParalaje = Array.prototype.slice.call(document.querySelectorAll('.scene [data-parallax]'));
-  var paralajePendiente = false;
-
-  function aplicarParalaje() {
-    paralajePendiente = false;
-    if (!hero || !capasParalaje.length || prefiereMenosMovimiento()) return;
-    var y = window.scrollY || window.pageYOffset || 0;
-    var altoHero = hero.offsetHeight || 900;
-    if (y > altoHero) y = altoHero;
-    capasParalaje.forEach(function (capa) {
-      var velocidad = parseFloat(capa.getAttribute('data-parallax')) || 0;
-      var desplazamiento = y * velocidad;
-      capa.style.transform = 'translate3d(0, ' + desplazamiento.toFixed(2) + 'px, 0)';
-    });
-  }
-
-  function pedirParalaje() {
-    if (paralajePendiente) return;
-    paralajePendiente = true;
-    window.requestAnimationFrame(aplicarParalaje);
-  }
-
-  function reiniciarParalaje() {
-    paralajePendiente = false;
-    capasParalaje.forEach(function (capa) { capa.style.transform = ''; });
-  }
-
-  if (hero && capasParalaje.length) {
-    window.addEventListener('scroll', function () {
-      if (!prefiereMenosMovimiento()) pedirParalaje();
-    }, { passive: true });
-    window.addEventListener('resize', function () {
-      if (!prefiereMenosMovimiento()) pedirParalaje();
-    });
-    if (!prefiereMenosMovimiento()) pedirParalaje();
-  }
-
-  /* ---------- Cambios de preferencia de movimiento ---------- */
-  function alCambiarMovimiento() {
-    if (!prefiereMenosMovimiento()) return;
-    if (observadorRevelado) {
-      observadorRevelado.disconnect();
-      observadorRevelado = null;
-    }
-    mostrarTodoRevelado();
-    if (observadorContadores) {
-      observadorContadores.disconnect();
-      observadorContadores = null;
-    }
-    ponerContadoresFinales();
-    reiniciarParalaje();
-  }
-
-  prepararRevelado();
-  if (reduceQuery) {
-    if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', alCambiarMovimiento);
-    else if (reduceQuery.addListener) reduceQuery.addListener(alCambiarMovimiento);
-  }
-
-  raiz.setAttribute('data-alto', String(Math.ceil(raiz.scrollHeight)));
-  raiz.setAttribute('data-ancho', String(Math.ceil(raiz.scrollWidth)));
-  raiz.setAttribute('data-viewport', String(window.innerWidth));
-})();
-</script>
+      /* Parallax suave de la escena del héroe */
+      var capas = document.querySelectorAll('.scene [data-parallax]');
+      var pendiente = false;
+      window.addEventListener('scroll', function () {
+        if (pendiente || quieto.matches) return;
+        pendiente = true;
+        requestAnimationFrame(function () {
+          var y = Math.min(window.scrollY, 700);
+          capas.forEach(function (c) {
+            c.style.transform = 'translateY(' + y * c.dataset.parallax + 'px)';
+          });
+          pendiente = false;
+        });
+      }, { passive: true });
+    })();
+  </script>
 </body>
 </html>
